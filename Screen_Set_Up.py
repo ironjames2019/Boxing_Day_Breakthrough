@@ -8,6 +8,7 @@ class Screen:
         self.txt_color = txt_color
         self.txt_loc = txt_loc
         self.music = music
+        self.user_input = ""  # Track what the user types
 
         # Setup Pygame display and font
         self.screen = pygame.display.set_mode(self.screen_info[0])
