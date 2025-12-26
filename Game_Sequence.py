@@ -125,14 +125,74 @@ escape_screen = Screen(
 )
 
 CORRECT_CODE = "1234" #TODO: UPDATE TO CORRECT CODE
+CORRECT_SEQUENCE = [1, 2, 1]  # The sequence needed to unlock #TODO: UPDATE TO THE CORRECT SEQUENCE
 code_1_running = True
 code_2_running = True
 
+# Run the code for the first lock
+while code_1_running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+        if event.type == pygame.KEYDOWN:
+            # Check if a number key was pressed
+            if event.unicode.isdigit():
+                escape_screen.user_input += event.unicode
+
+
+            # Backspace to fix mistakes
+            if event.key == pygame.K_BACKSPACE:
+                escape_screen.user_input = escape_screen.user_input[:-1]
+
+
+    # Draw logic
+    escape_room_message[3] = f"Input: {escape_screen.user_input}"  # This replaces the Input line with what the player has inputed
+    escape_screen.draw_background()
+    escape_screen.render_message()
+
+    # Check if code is correct
+    if len(escape_screen.user_input) >= 4 and escape_screen.user_input != CORRECT_CODE:
+        fail_text = "You entered the wrong code. Please try again."
+
+        if fail_text not in escape_room_message:
+            escape_room_message.append(fail_text)
+
+        # Clear the input
+        escape_screen.user_input = ""
+
+        # This will bypass the 'typewritter' effect
+        escape_screen.line_index = 4  # The index of the line we just updated
+        escape_screen.char_index = len(fail_text)
+
+        escape_screen.draw_background()
+        escape_screen.render_message()
+
+    if escape_screen.user_input == CORRECT_CODE:
+        # Clear the fail code if there is one
+        if "You entered the wrong code. Please try again." in escape_room_message:
+            escape_room_message.remove("You entered the wrong code. Please try again.")
+
+        success_text = "Lock 1 Unlocked. One more to go."
+        escape_room_message.append(success_text)
+
+        # This will bypass the 'typewritter' effect
+        escape_screen.line_index = 4  # The index of the line we just updated
+        escape_screen.char_index = len(success_text)
+
+        escape_screen.draw_background()
+        escape_screen.render_message()
+        code_1_running = False
+
+# Run the second code to unlock the door
 # Define button areas (x, y, width, height)
 button_1 = pygame.Rect(100, 300, 100, 100)
 button_2 = pygame.Rect(300, 300, 100, 100)
-required_order = [1, 2, 1]  # The sequence needed to unlock #TODO: UPDATE TO THE CORRECT SEQUENCE
 current_sequence = []
+# Add space so that the message appears below the buttons
+for i in range(3):
+    escape_room_message.append("")
 
 while code_2_running:
     for event in pygame.event.get():
@@ -146,70 +206,45 @@ while code_2_running:
                 current_sequence.append(1)
             elif button_2.collidepoint(mouse_pos):
                 current_sequence.append(2)
+    # Redraw the background
+    escape_screen.draw_background()
 
-# Run the code for the first lock
-    while code_1_running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
+    # Draw the buttons
+    escape_screen.draw_button("red", button_1) #TODO: UPDATE TO CORRECT COLORS
+    escape_screen.draw_button("teal", button_2) #TODO: UPDATE TO CORRECT COLORS
 
-            if event.type == pygame.KEYDOWN:
-                # Check if a number key was pressed
-                if event.unicode.isdigit():
-                    escape_screen.user_input += event.unicode
+    # Draw the message
+    escape_screen.render_message()
 
+    # Check if the player sequence maches the required
+    if len(CORRECT_SEQUENCE) == len(current_sequence):
+        if current_sequence == CORRECT_SEQUENCE:
+            # Clear the fail code if there is one
+            if "Sequence Incorrect. Please Try Again." in escape_room_message:
+                escape_room_message.remove("Sequence Incorrect. Please Try Again.")
 
-                # Backspace to fix mistakes
-                if event.key == pygame.K_BACKSPACE:
-                    escape_screen.user_input = escape_screen.user_input[:-1]
-
-
-        # Draw logic
-        escape_room_message[3] = f"Input: {escape_screen.user_input}"  # This replaces the Input line with what the player has inputed
-        escape_screen.draw_background()
-        escape_screen.render_message()
-
-        # Check if code is correct
-        if len(escape_screen.user_input) >= 4 and escape_screen.user_input != CORRECT_CODE:
-            fail_text = "You entered the wrong code. Please try again."
-
-            if fail_text not in escape_room_message:
-                escape_room_message.append(fail_text)
-
-            # Clear the input
-            escape_screen.user_input = ""
+            success_text = "Sequence Correct!"
+            escape_room_message.append(success_text)
 
             # This will bypass the 'typewritter' effect
-            escape_screen.line_index = 4  # The index of the line we just updated
+            escape_screen.line_index = 8  # The index of the line we just updated
+            escape_screen.char_index = len(success_text)
+
+            escape_screen.draw_background()
+            escape_screen.render_message()
+            pygame.time.delay(2000)
+            code_2_running = False
+        else:
+            # Clear the Current Sequence
+            current_sequence.clear()
+
+            fail_text = "Sequence Incorrect. Please Try Again."
+            escape_room_message.append(fail_text)
+
+            # This will bypass the 'typewritter' effect
+            escape_screen.line_index = 8  # The index of the line we just updated
             escape_screen.char_index = len(fail_text)
 
             escape_screen.draw_background()
             escape_screen.render_message()
 
-        if escape_screen.user_input == CORRECT_CODE:
-            # Clear the fail code if there is one
-            if "You entered the wrong code. Please try again." in escape_room_message:
-                escape_room_message.remove("You entered the wrong code. Please try again.")
-
-            success_text = "Lock 1 Unlocked. One more to go."
-            escape_room_message.append(success_text)
-
-            # This will bypass the 'typewritter' effect
-            escape_screen.line_index = 4  # The index of the line we just updated
-            escape_screen.char_index = len(success_text)
-
-            escape_screen.draw_background()
-            escape_screen.render_message()
-            code_1_running = False
-
-# Run the second code to unlock the door
-    escape_screen.draw_button("red", button_1) #TODO: UPDATE TO CORRECT COLORS
-    escape_screen.draw_button("teal", button_2) #TODO: UPDATE TO CORRECT COLORS
-
-    # Check if the last X clicks match the required order
-    if current_sequence[-len(required_order):] == required_order:
-        print("Sequence Correct!")
-        code_2_running = False
-
-    escape_screen.draw_background()
