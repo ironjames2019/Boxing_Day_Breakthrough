@@ -17,8 +17,8 @@ FONT_BOLD = False
 intro_message = [
     "Welcome, brave voyagers, to 'The Boxing Day Breakthrough'!",
     "",
-    "You and your team are a highly trained historian spies.",
-    "The government has contracted you to try and uncover The Magi Guild.",
+    "You and your team are a highly trained team of historian spies.",
+    "The government has contracted you to try and find the headquartes of The Magi Guild.",
     "",
     "The Magi Guild is a secret society that follows the example of the",
     "three wise men of old. They are constantly looking for answers to ancient",
@@ -32,7 +32,8 @@ intro_message = [
 
 mission_brief = [
     "While following the clues, The Magi Guild has captured you and locked you in",
-    "their dungeon. Can you find all the clues that you need to unlock the door?",
+    "their dungeon. Can you find all the clues that you need to unlock the door and",
+    "uncover the headquarters of The Magi Guild?",
     "",
     "",
     "To begin you adventure press the 'Space' bar"
@@ -45,13 +46,33 @@ escape_room_message = [
     "Input: "
 ]
 
+escaped_message = [
+    "The door is now unlocked!",
+    "",
+    "In unlocking the door you have tripped a hidden alarm!",
+    "",
+    "You now have 2 hrs to finish your quest before The Magi Guild catch up to you",
+    "and throw you back into prision.",
+]
+
+first_clue = [
+    "Before getting caught you had found this clue that you think will lead you",
+    "to their headquarters:",
+    "",
+    "In ages past, the seekers of old followed my light to find the Child of Promise.",
+    "Know this: the path of the Magi is timeless,",
+    "and the trail they blazed leads every true follower back to this very same wood.",
+    "",
+    ""
+]
+
 ### --- Intro Screen --- ###
 # Create Intro Screen
 start_up_screen = Screen(
-    backgrd_color="blue",
+    backgrd_color="black",
     screen_size=SCREEN_DIMENSIONS,
     text=intro_message,
-    txt_color="white",
+    txt_color="green",
     music="song", # Placeholder
     txt_loc=[20, 20],
     font_style=FONT_STYLE,
@@ -77,16 +98,16 @@ while intro_running:
 
     # Check if all lines and characters have been rendered
     if start_up_screen.line_index >= len(start_up_screen.message_list):
-        pygame.time.delay(5000) # Give the players extra time to finish reading the message
+        pygame.time.delay(1000) # Give the players extra time to finish reading the message
         intro_running = False
 
 ### --- Mission Brief --- ###
 # Create the Mission Brief Screen
 mission_brief_screen = Screen(
-    backgrd_color="blue",
+    backgrd_color="black",
     screen_size=SCREEN_DIMENSIONS,
     text=mission_brief,
-    txt_color="white",
+    txt_color="green",
     music="song", # Placeholder
     txt_loc=[20, 20],
     font_style=FONT_STYLE,
@@ -113,10 +134,10 @@ while mission_brief_running:
 ### --- Escape Room --- ###
 # Create the escape room screen
 escape_screen = Screen(
-    backgrd_color="blue",
+    backgrd_color="black",
     screen_size=SCREEN_DIMENSIONS,
     text=escape_room_message,
-    txt_color="white",
+    txt_color="green",
     music="song", # Placeholder
     txt_loc=[20, 20],
     font_style=FONT_STYLE,
@@ -141,10 +162,13 @@ while code_1_running:
             if event.unicode.isdigit():
                 escape_screen.user_input += event.unicode
 
-
             # Backspace to fix mistakes
             if event.key == pygame.K_BACKSPACE:
                 escape_screen.user_input = escape_screen.user_input[:-1]
+
+            # Skip if needed #TODO: DELETE
+            if event.key == pygame.K_SPACE:
+                code_1_running = False
 
 
     # Draw logic
@@ -206,6 +230,12 @@ while code_2_running:
                 current_sequence.append(1)
             elif button_2.collidepoint(mouse_pos):
                 current_sequence.append(2)
+
+        if event.type == pygame.KEYDOWN: # TODO: DELETE
+            # Skip if neede
+            if event.key == pygame.K_SPACE:
+                code_2_running = False
+
     # Redraw the background
     escape_screen.draw_background()
 
@@ -232,7 +262,7 @@ while code_2_running:
 
             escape_screen.draw_background()
             escape_screen.render_message()
-            pygame.time.delay(2000)
+            pygame.time.delay(1000)
             code_2_running = False
         else:
             # Clear the Current Sequence
@@ -248,3 +278,77 @@ while code_2_running:
             escape_screen.draw_background()
             escape_screen.render_message()
 
+### --- Escaped Screen --- ###
+escaped_screen = Screen(
+    backgrd_color="black",
+    screen_size=SCREEN_DIMENSIONS,
+    text=escaped_message,
+    txt_color="green",
+    music="song",
+    txt_loc=[20,20],
+    font_style=FONT_STYLE,
+    font_bold=FONT_BOLD,
+    font_size=FONT_SIZE
+)
+
+# Start the final phase
+final_message_running = True
+while final_message_running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+        # Optional: Skip intro if space is pressed TODO: DETLETE
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE:
+                final_message_running = False
+
+    escaped_screen.draw_background()
+    escaped_screen.render_message()
+
+    # Check if all lines and characters have been rendered
+    if escaped_screen.line_index >= len(escaped_screen.message_list):
+        pygame.time.delay(1000)  # Give the players extra time to finish reading the message
+        final_message_running = False
+
+### --- Countdown Screen --- ###
+countdown_screen = Screen(
+    backgrd_color="black",
+    screen_size=SCREEN_DIMENSIONS,
+    text=first_clue,
+    txt_color="green",
+    music="song",
+    txt_loc=[20,20],
+    font_style=FONT_STYLE,
+    font_bold=FONT_BOLD,
+    font_size=FONT_SIZE
+)
+
+# Set the countdown time (15 minutes)
+start_ticks = pygame.time.get_ticks()
+total_seconds = 240 * 60
+
+timer_running = True
+while timer_running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+    # Calculate time remaining
+    seconds_passed = (pygame.time.get_ticks() - start_ticks) // 1000
+    time_left = total_seconds - seconds_passed
+
+    if time_left <= 0:
+        time_left = 0
+        countdown_screen.message_list[7] = "MISSION FAILED: TIME EXPIRED"
+    else:
+        # Format as MM:SS
+        mins = time_left // 60
+        secs = time_left % 60
+        countdown_screen.message_list[7] = f"TIME REMAINING: {mins:02}:{secs:02}"
+
+    # Draw Logic using your Screen class methods
+    countdown_screen.draw_background()
+    countdown_screen.render_message()
