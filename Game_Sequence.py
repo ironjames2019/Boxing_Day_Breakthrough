@@ -125,34 +125,91 @@ escape_screen = Screen(
 )
 
 CORRECT_CODE = "1234" #TODO: UPDATE TO CORRECT CODE
-code_running = True
+code_1_running = True
+code_2_running = True
 
-while code_running:
+# Define button areas (x, y, width, height)
+button_1 = pygame.Rect(100, 300, 100, 100)
+button_2 = pygame.Rect(300, 300, 100, 100)
+required_order = [1, 2, 1]  # The sequence needed to unlock #TODO: UPDATE TO THE CORRECT SEQUENCE
+current_sequence = []
+
+while code_2_running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
             sys.exit()
 
-        if event.type == pygame.KEYDOWN:
-            # Check if a number key was pressed
-            if event.unicode.isdigit():
-                escape_screen.user_input += event.unicode
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            mouse_pos = event.pos
+            if button_1.collidepoint(mouse_pos):
+                current_sequence.append(1)
+            elif button_2.collidepoint(mouse_pos):
+                current_sequence.append(2)
+
+# Run the code for the first lock
+    while code_1_running:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+
+            if event.type == pygame.KEYDOWN:
+                # Check if a number key was pressed
+                if event.unicode.isdigit():
+                    escape_screen.user_input += event.unicode
 
 
-            # Backspace to fix mistakes
-            if event.key == pygame.K_BACKSPACE:
-                escape_screen.user_input = escape_screen.user_input[:-1]
+                # Backspace to fix mistakes
+                if event.key == pygame.K_BACKSPACE:
+                    escape_screen.user_input = escape_screen.user_input[:-1]
 
 
-    # Draw logic
+        # Draw logic
+        escape_room_message[3] = f"Input: {escape_screen.user_input}"  # This replaces the Input line with what the player has inputed
+        escape_screen.draw_background()
+        escape_screen.render_message()
+
+        # Check if code is correct
+        if len(escape_screen.user_input) >= 4 and escape_screen.user_input != CORRECT_CODE:
+            fail_text = "You entered the wrong code. Please try again."
+
+            if fail_text not in escape_room_message:
+                escape_room_message.append(fail_text)
+
+            # Clear the input
+            escape_screen.user_input = ""
+
+            # This will bypass the 'typewritter' effect
+            escape_screen.line_index = 4  # The index of the line we just updated
+            escape_screen.char_index = len(fail_text)
+
+            escape_screen.draw_background()
+            escape_screen.render_message()
+
+        if escape_screen.user_input == CORRECT_CODE:
+            # Clear the fail code if there is one
+            if "You entered the wrong code. Please try again." in escape_room_message:
+                escape_room_message.remove("You entered the wrong code. Please try again.")
+
+            success_text = "Lock 1 Unlocked. One more to go."
+            escape_room_message.append(success_text)
+
+            # This will bypass the 'typewritter' effect
+            escape_screen.line_index = 4  # The index of the line we just updated
+            escape_screen.char_index = len(success_text)
+
+            escape_screen.draw_background()
+            escape_screen.render_message()
+            code_1_running = False
+
+# Run the second code to unlock the door
+    escape_screen.draw_button("red", button_1) #TODO: UPDATE TO CORRECT COLORS
+    escape_screen.draw_button("teal", button_2) #TODO: UPDATE TO CORRECT COLORS
+
+    # Check if the last X clicks match the required order
+    if current_sequence[-len(required_order):] == required_order:
+        print("Sequence Correct!")
+        code_2_running = False
+
     escape_screen.draw_background()
-    escape_screen.render_message()
-    escape_room_message[3] = f"Input: {escape_screen.user_input}" # This replaces the Input line with what the player has inputed
-
-    # Check if code is correct
-    if escape_screen.user_input == CORRECT_CODE:
-        escape_room_message[3] += "Lock 1 Unlocked"
-        pygame.time.delay(5000)
-        code_running = False
-
-    pygame.display.flip()

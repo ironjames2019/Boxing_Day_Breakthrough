@@ -54,3 +54,7 @@ class Screen:
 
     def draw_background(self):
         self.screen.fill(self.screen_info[1])
+
+    def draw_button(self, color, rect_dims, width=0):
+        # rect_dims should be [x, y, width, height]
+        pygame.draw.rect(self.screen, color, rect_dims, width)
