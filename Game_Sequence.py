@@ -51,7 +51,7 @@ escaped_message = [
     "",
     "In unlocking the door you have tripped a hidden alarm!",
     "",
-    "You now have 2 hrs to finish your quest before The Magi Guild catch up to you",
+    "You now have 1 hr. to finish your quest before The Magi Guild catch up to you",
     "and throw you back into prision.",
 ]
 
@@ -98,7 +98,7 @@ while intro_running:
 
     # Check if all lines and characters have been rendered
     if start_up_screen.line_index >= len(start_up_screen.message_list):
-        pygame.time.delay(1000) # Give the players extra time to finish reading the message
+        pygame.time.delay(2000) # Give the players extra time to finish reading the message
         intro_running = False
 
 ### --- Mission Brief --- ###
@@ -145,8 +145,8 @@ escape_screen = Screen(
     font_bold=FONT_BOLD
 )
 
-CORRECT_CODE = "1234" #TODO: UPDATE TO CORRECT CODE
-CORRECT_SEQUENCE = [1, 2, 1]  # The sequence needed to unlock #TODO: UPDATE TO THE CORRECT SEQUENCE
+CORRECT_CODE = "8624"
+CORRECT_SEQUENCE = [1, 3, 2]  # The sequence needed to unlock
 code_1_running = True
 code_2_running = True
 
@@ -166,9 +166,6 @@ while code_1_running:
             if event.key == pygame.K_BACKSPACE:
                 escape_screen.user_input = escape_screen.user_input[:-1]
 
-            # Skip if needed #TODO: DELETE
-            if event.key == pygame.K_SPACE:
-                code_1_running = False
 
 
     # Draw logic
@@ -213,6 +210,7 @@ while code_1_running:
 # Define button areas (x, y, width, height)
 button_1 = pygame.Rect(100, 300, 100, 100)
 button_2 = pygame.Rect(300, 300, 100, 100)
+button_3 = pygame.Rect(500, 300, 100, 100)
 current_sequence = []
 # Add space so that the message appears below the buttons
 for i in range(3):
@@ -230,6 +228,8 @@ while code_2_running:
                 current_sequence.append(1)
             elif button_2.collidepoint(mouse_pos):
                 current_sequence.append(2)
+            elif button_3.collidepoint(mouse_pos):
+                current_sequence.append(3)
 
         if event.type == pygame.KEYDOWN: # TODO: DELETE
             # Skip if neede
@@ -240,8 +240,9 @@ while code_2_running:
     escape_screen.draw_background()
 
     # Draw the buttons
-    escape_screen.draw_button("red", button_1) #TODO: UPDATE TO CORRECT COLORS
-    escape_screen.draw_button("teal", button_2) #TODO: UPDATE TO CORRECT COLORS
+    escape_screen.draw_button("yellow", button_1)
+    escape_screen.draw_button("green", button_2)
+    escape_screen.draw_button("red", button_3)
 
     # Draw the message
     escape_screen.render_message()
@@ -262,11 +263,15 @@ while code_2_running:
 
             escape_screen.draw_background()
             escape_screen.render_message()
-            pygame.time.delay(1000)
+            pygame.time.delay(2000)
             code_2_running = False
         else:
             # Clear the Current Sequence
             current_sequence.clear()
+
+            # Clear the fail code if there is one
+            if "Sequence Incorrect. Please Try Again." in escape_room_message:
+                escape_room_message.remove("Sequence Incorrect. Please Try Again.")
 
             fail_text = "Sequence Incorrect. Please Try Again."
             escape_room_message.append(fail_text)
@@ -299,17 +304,13 @@ while final_message_running:
             pygame.quit()
             sys.exit()
 
-        # Optional: Skip intro if space is pressed TODO: DETLETE
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE:
-                final_message_running = False
 
     escaped_screen.draw_background()
     escaped_screen.render_message()
 
     # Check if all lines and characters have been rendered
     if escaped_screen.line_index >= len(escaped_screen.message_list):
-        pygame.time.delay(1000)  # Give the players extra time to finish reading the message
+        pygame.time.delay(2000)  # Give the players extra time to finish reading the message
         final_message_running = False
 
 ### --- Countdown Screen --- ###
@@ -325,9 +326,9 @@ countdown_screen = Screen(
     font_size=FONT_SIZE
 )
 
-# Set the countdown time (15 minutes)
+# Set the countdown time (1 hour)
 start_ticks = pygame.time.get_ticks()
-total_seconds = 240 * 60
+total_seconds = 60 * 60
 
 timer_running = True
 while timer_running:

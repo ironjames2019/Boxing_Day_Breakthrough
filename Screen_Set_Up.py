@@ -28,8 +28,8 @@ class Screen:
         current_time = pygame.time.get_ticks()
         line_spacing = 50  # Adjust based on font size
 
-        # Update typing logic every 40ms
-        if current_time - self.last_update > 30:
+        # Update typing logic every 50ms
+        if current_time - self.last_update > 50:
             if self.line_index < len(self.message_list):
                 if self.char_index < len(self.message_list[self.line_index]):
                     self.char_index += 1
